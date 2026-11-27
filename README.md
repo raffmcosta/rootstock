@@ -34,7 +34,7 @@ Rootstock does that through the plugin marketplace of claude.ai. You add your re
 
 Two limits to know before you count on it. A skill that calls a program installed on your computer loads on the phone but cannot run there. And how long the account takes to pick up a push is not documented, so a change may take a while to appear.
 
-This route is confirmed for Claude. For OpenAI and Google the repository carries the equivalent manifests, and they reach other machines, but neither vendor documents a way from a personal repository into its phone app. The table in [What reaches where](#what-reaches-where) has the details.
+This route is confirmed for Claude, and so far it is the only one. For OpenAI the marketplace works on the computer, in Codex and in the ChatGPT desktop app, but the plugin does not show up in the ChatGPT phone app (tested in November 2026). For Google there is no route into the Gemini app. The table in [What reaches where](#what-reaches-where) has the details.
 
 ## How it fits together
 
@@ -63,18 +63,18 @@ One repository, two transports: links where there is a disk, the marketplace whe
 |---|---|---|---|
 | Your computer | `link.sh` | `link.sh` | `link.sh` |
 | Another machine | clone and `link.sh` | marketplace | extension |
-| Web and phone chat | marketplace | not documented for personal plugins | no route |
+| Web and phone chat | marketplace | does not arrive on the phone (tested) | no route |
 
 One rule keeps this from turning into duplicates: **one route per place**. On a machine where you ran `link.sh`, the agents already read the repository through symlinks. Adding the same repository there as a plugin or an extension makes every skill appear twice. Use the marketplace route where the symlinks do not reach: your account, your phone, a server, a second machine you would rather not clone to.
 
 ### How sure we are
 
-`scripts/init.sh` writes the manifest each vendor expects. Only one of the three routes has been used in practice.
+`scripts/init.sh` writes the manifest each vendor expects. Two of the three routes have been used in practice.
 
 | Vendor | Manifest in the repository | What it reaches | State |
 |---|---|---|---|
 | Anthropic | `.claude-plugin/marketplace.json`, `.claude-plugin/plugin.json` | claude.ai chat on web, desktop and phone, and cloud sessions | In use |
-| OpenAI | `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json` | Codex CLI and the ChatGPT desktop app, on any machine | Written from the documentation, not confirmed in use |
+| OpenAI | `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json` | Codex CLI and the ChatGPT desktop app, on any machine | Confirmed on the computer. Does not reach the phone app |
 | Google | `gemini-extension.json` | Gemini CLI, on any machine | Written from the documentation, not confirmed in use |
 
 ### What travels
@@ -239,10 +239,12 @@ Then install the plugin from `/plugins` in Codex, or from the plugin directory o
 codex plugin marketplace upgrade
 ```
 
-What the documentation leaves open, so treat it as unconfirmed:
+**So far, the plugin does not reach the phone.** Tested in November 2026: this marketplace installs and works in Codex CLI and in the ChatGPT desktop app, and the plugin installed there does not show up in the ChatGPT phone app. A Codex marketplace is registered on the machine, not in the account, so there is nothing for the phone to pick up. The test ran on a personal account without a paid plan; if you see a different result on another plan, please open an issue.
+
+What is still open:
 
 - **Private repositories.** SSH git URLs are listed as valid sources, but credential handling is not described.
-- **ChatGPT on the web and on the phone.** Nothing says a plugin from a personal marketplace reaches them. The documented route to the web is publishing the plugin to a workspace, which takes a workspace admin.
+- **ChatGPT on the web.** Not tested. The documented route into an account is publishing the plugin to a workspace, which takes a workspace admin.
 - **Updates.** The manifest carries a `version`. If an upgrade does not pick up your changes, raise it in `.codex-plugin/plugin.json`.
 
 Subagents are not included: Codex defines them in its own `.toml` format.
@@ -371,6 +373,7 @@ In each agent, open a new session and list the skills: `/skills` in Claude Code 
 | An unknown skill appeared in the account | A `SKILL.md` in a subfolder of another skill | Remove the subfolder |
 | Skill appears twice in Gemini or Codex | It also exists in `~/.gemini/skills` or `~/.codex/skills` | Remove it there; `link.sh` names them |
 | Skill missing on the phone | Plugin not added to the account, or no push | Check Customize > Plugins and `git status` |
+| Plugin missing in the ChatGPT phone app | A Codex marketplace is registered on the computer, not in the account | No fix so far; see the OpenAI section |
 | The agent fails to edit a skill | It tried to write through the symlink | Edit at the repository path |
 | `link.sh` says `AGENTS.md` or `GEMINI.md` was kept | A real file already existed in that agent | Move its content into the repository's `AGENTS.md`, delete it, run again |
 | Private repository not accepted in step 6 | The GitHub App has no access to it | Grant access in the Claude GitHub App settings |
@@ -387,7 +390,7 @@ In each agent, open a new session and list the skills: `/skills` in Claude Code 
 
 ## Status
 
-This setup is in use on macOS with Claude Code and the claude.ai marketplace, and the scripts are tested on macOS and Linux. The Codex and Gemini CLI manifests and paths follow each tool's documentation as of November 2026, and both tools have changed their skill folders more than once. If skills do not show up in one of them, check its current documentation before changing the scripts, and open an issue.
+This setup is in use on macOS with Claude Code and the claude.ai marketplace, and the scripts are tested on macOS and Linux. The Codex marketplace is confirmed on the computer (Codex CLI and the ChatGPT desktop app) and does not reach the ChatGPT phone app. The Gemini CLI extension has not been tested. The Codex and Gemini CLI paths follow each tool's documentation as of November 2026, and both tools have changed their skill folders more than once. If skills do not show up in one of them, check its current documentation before changing the scripts, and open an issue.
 
 ## Layout
 

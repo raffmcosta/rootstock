@@ -36,16 +36,18 @@ repository through symlinks and through a plugin or extension shows every skill 
 - **Codex**: `.codex-plugin/plugin.json` (`"skills": "./skills/"`) and the repo marketplace at
   `.agents/plugins/marketplace.json`. Add with `codex plugin marketplace add <owner>/<repo>`, install
   from `/plugins`, refresh with `codex plugin marketplace upgrade`. The ChatGPT desktop app lists the
-  marketplace as a source. Not documented: credentials for private repositories, and whether a
-  personal-marketplace plugin reaches ChatGPT on the web or phone (the documented route there is
-  publishing to a workspace, which needs an admin).
+  marketplace as a source. Confirmed in November 2026: it installs and works in Codex CLI and in the
+  ChatGPT desktop app. It does NOT reach the ChatGPT phone app: the marketplace is registered on the
+  machine, not in the account (tested on a personal account without a paid plan). Tell the user so
+  instead of promising phone sync. Not documented: credentials for private repositories. The
+  documented route into an account is publishing to a workspace, which needs an admin.
 - **Gemini CLI**: `gemini-extension.json` at the repository root. Install with
   `gemini extensions install https://github.com/<owner>/<repo> --auto-update`; update with
   `gemini extensions update --all`. The extension carries `skills/`, `agents/` (sub-agents are a
   preview feature) and `AGENTS.md` as its context file. Extensions are documented for the CLI only;
   nothing reaches the Gemini web or phone app.
-- These two routes were written from the vendors' documentation and are not confirmed in use. Say so
-  to the user, and verify with the agent's own listing command after installing.
+- The Gemini route was written from the documentation and is not confirmed in use. Say so to the
+  user, and verify with the agent's own listing command after installing.
 
 ## Global instructions
 - One file in the repo (`AGENTS.md`), three names by symlink. Each agent only looks for its own name;

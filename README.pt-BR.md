@@ -34,7 +34,7 @@ O rootstock faz isso pelo marketplace de plugins do claude.ai. Você adiciona o 
 
 Dois limites para conhecer antes de contar com isso. Uma skill que chama um programa instalado no computador carrega no celular, mas não executa lá. E o tempo que a conta leva para refletir um push não está documentado, então uma mudança pode demorar a aparecer.
 
-Essa rota está confirmada para o Claude. Para OpenAI e Google o repositório traz os manifestos equivalentes, e eles alcançam outras máquinas, mas nenhum dos dois documenta um caminho de um repositório pessoal até o app de celular. A tabela em [O que chega aonde](#o-que-chega-aonde) tem os detalhes.
+Essa rota está confirmada para o Claude e, até o momento, é a única. Na OpenAI o marketplace funciona no computador, no Codex e no app desktop do ChatGPT, mas o plugin não aparece no app do ChatGPT no celular (testado em novembro de 2026). No Google não há rota para o app do Gemini. A tabela em [O que chega aonde](#o-que-chega-aonde) tem os detalhes.
 
 ## Como as peças se encaixam
 
@@ -63,18 +63,18 @@ Um repositório, dois transportes: links onde há disco, marketplace onde não h
 |---|---|---|---|
 | Seu computador | `link.sh` | `link.sh` | `link.sh` |
 | Outra máquina | clone e `link.sh` | marketplace | extensão |
-| Chat na web e no celular | marketplace | não documentado para plugins pessoais | sem rota |
+| Chat na web e no celular | marketplace | não chega ao celular (testado) | sem rota |
 
 Uma regra impede que isso vire duplicata: **uma rota por lugar**. Na máquina em que você rodou o `link.sh`, os agentes já leem o repositório pelos symlinks. Adicionar ali o mesmo repositório como plugin ou extensão faz cada skill aparecer duas vezes. Use a rota de marketplace onde os symlinks não chegam: a conta, o celular, um servidor, uma segunda máquina onde você prefere não clonar.
 
 ### Quanta certeza temos
 
-O `scripts/init.sh` grava o manifesto que cada fornecedor espera. Só uma das três rotas foi usada na prática.
+O `scripts/init.sh` grava o manifesto que cada fornecedor espera. Duas das três rotas foram usadas na prática.
 
 | Fornecedor | Manifesto no repositório | O que alcança | Estado |
 |---|---|---|---|
 | Anthropic | `.claude-plugin/marketplace.json`, `.claude-plugin/plugin.json` | Chat do claude.ai na web, no desktop e no celular, e sessões na nuvem | Em uso |
-| OpenAI | `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json` | Codex CLI e app desktop do ChatGPT, em qualquer máquina | Escrito a partir da documentação, sem confirmação em uso |
+| OpenAI | `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json` | Codex CLI e app desktop do ChatGPT, em qualquer máquina | Confirmado no computador. Não chega ao app do celular |
 | Google | `gemini-extension.json` | Gemini CLI, em qualquer máquina | Escrito a partir da documentação, sem confirmação em uso |
 
 ### O que viaja
@@ -239,10 +239,12 @@ Depois instale o plugin pelo `/plugins` do Codex, ou pelo diretório de plugins 
 codex plugin marketplace upgrade
 ```
 
-O que a documentação deixa em aberto, e por isso deve ser tratado como não confirmado:
+**Até o momento, o plugin não chega ao celular.** Testado em novembro de 2026: este marketplace instala e funciona no Codex CLI e no app desktop do ChatGPT, e o plugin instalado ali não aparece no app do ChatGPT no celular. O marketplace do Codex é registrado na máquina, não na conta, então não há o que o celular buscar. O teste foi feito numa conta pessoal sem plano pago; se o resultado for outro em outro plano, abra uma issue.
+
+O que continua em aberto:
 
 - **Repositórios privados.** URLs git por SSH constam como fontes válidas, mas o tratamento de credenciais não é descrito.
-- **ChatGPT na web e no celular.** Nada diz que um plugin de marketplace pessoal chega lá. A rota documentada para a web é publicar o plugin num workspace, o que exige um administrador.
+- **ChatGPT na web.** Não testado. A rota documentada para a conta é publicar o plugin num workspace, o que exige um administrador.
 - **Atualizações.** O manifesto tem um campo `version`. Se um upgrade não trouxer as suas mudanças, aumente-o em `.codex-plugin/plugin.json`.
 
 Subagentes não entram: o Codex os define num formato `.toml` próprio.
@@ -371,6 +373,7 @@ Em cada agente, abra uma sessão nova e liste as skills: `/skills` no Claude Cod
 | Uma skill desconhecida apareceu na conta | `SKILL.md` em subpasta de outra skill | Remover a subpasta |
 | Skill aparece duas vezes no Gemini ou no Codex | Existe também em `~/.gemini/skills` ou `~/.codex/skills` | Remover de lá; o `link.sh` diz quais são |
 | Skill não aparece no celular | Plugin não adicionado à conta, ou push não feito | Conferir Customize > Plugins e `git status` |
+| Plugin não aparece no app do ChatGPT no celular | O marketplace do Codex é registrado no computador, não na conta | Sem correção até o momento; ver a seção da OpenAI |
 | O agente falha ao editar uma skill | Tentou escrever pelo symlink | Editar no caminho do repositório |
 | `link.sh` diz que `AGENTS.md` ou `GEMINI.md` foi mantido | Já existia um arquivo real naquele agente | Levar o conteúdo para o `AGENTS.md` do repositório, apagar o antigo, rodar de novo |
 | Repositório privado não é aceito no passo 6 | O GitHub App não tem acesso a ele | Autorizar nas configurações do Claude GitHub App |
@@ -387,7 +390,7 @@ Em cada agente, abra uma sessão nova e liste as skills: `/skills` no Claude Cod
 
 ## Estado
 
-Este arranjo está em uso no macOS com o Claude Code e o marketplace do claude.ai, e os scripts foram testados no macOS e no Linux. Os manifestos e os caminhos do Codex e do Gemini CLI seguem a documentação de cada ferramenta em novembro de 2026, e as duas já mudaram as pastas de skills mais de uma vez. Se as skills não aparecerem numa delas, confira a documentação atual antes de alterar os scripts, e abra uma issue.
+Este arranjo está em uso no macOS com o Claude Code e o marketplace do claude.ai, e os scripts foram testados no macOS e no Linux. O marketplace do Codex está confirmado no computador (Codex CLI e app desktop do ChatGPT) e não chega ao app do ChatGPT no celular. A extensão do Gemini CLI não foi testada. Os caminhos do Codex e do Gemini CLI seguem a documentação de cada ferramenta em novembro de 2026, e as duas já mudaram as pastas de skills mais de uma vez. Se as skills não aparecerem numa delas, confira a documentação atual antes de alterar os scripts, e abra uma issue.
 
 ## Estrutura
 
