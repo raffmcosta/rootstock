@@ -7,40 +7,77 @@
 
 <p align="center">
   <a href="https://github.com/raffmcosta/rootstock/generate"><img src="https://img.shields.io/badge/use_this-template-2da44e?style=flat&labelColor=555d66" alt="Use this template" height="24"></a>
-  <a href="#what-each-agent-receives"><img src="https://img.shields.io/badge/agents-Claude_Code_%C2%B7_Codex_%C2%B7_Gemini_CLI-24292f?style=flat&labelColor=555d66" alt="Agents: Claude Code, Codex, Gemini CLI" height="24"></a>
+  <a href="#what-reaches-where"><img src="https://img.shields.io/badge/agents-Claude_Code_%C2%B7_Codex_%C2%B7_Gemini_CLI-24292f?style=flat&labelColor=555d66" alt="Agents: Claude Code, Codex, Gemini CLI" height="24"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/platform-macOS_%C2%B7_Linux-24292f?style=flat&labelColor=555d66" alt="Platform: macOS and Linux" height="24"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-24292f?style=flat&labelColor=555d66&logo=github&logoColor=white" alt="License: MIT" height="24"></a>
   <a href="README.pt-BR.md"><img src="https://img.shields.io/badge/leia-pt--BR-24292f?style=flat&labelColor=555d66" alt="Leia em português" height="24"></a>
 </p>
 
-One git repository as the single source of your AI agent skills and instructions. It feeds Claude Code, Codex and Gemini CLI on your computer through symlinks, and your claude.ai account (web, desktop, phone, cloud sessions) through a plugin marketplace. You edit in one place and every agent gets the change.
+
+# Your skills, wherever your agent runs
+
+Agent skills live in a folder on your computer. Nothing else sees that folder: not the other agents you have installed, not your account in the cloud. A skill you wrote this morning in Claude Code does not exist for Codex, in the web chat, in the phone app or in a cloud session.
+
+Rootstock is a repository layout that fixes this without installing anything. Your skills and instructions live in one git repository. On your computer, Claude Code, Codex and Gemini CLI read it through symlinks. Everywhere your disk does not reach, the vendor's own plugin system pulls it from GitHub.
+
+There is no daemon, no sync service and no CLI to trust. It is git, symlinks, four short shell scripts and the plugin manifests each vendor already expects.
+
+## From your desk to your phone
+
+The phone is where this matters most, and where symlinks cannot help. The Claude app on your phone has no access to your computer. It runs the skills stored in your account, so getting a skill onto the phone means getting it into the account.
+
+Rootstock does that through the plugin marketplace of claude.ai. You add your repository to the account once. After that the path is short:
+
+1. You write or edit a skill at your desk and run `git push`.
+2. Your account reads the repository from GitHub.
+3. The skill is there in the phone app, in the web chat and in cloud sessions, with your computer turned off.
+
+Two limits to know before you count on it. A skill that calls a program installed on your computer loads on the phone but cannot run there. And how long the account takes to pick up a push is not documented, so a change may take a while to appear.
+
+This route is confirmed for Claude. For OpenAI and Google the repository carries the equivalent manifests, and they reach other machines, but neither vendor documents a way from a personal repository into its phone app. The table in [What reaches where](#what-reaches-where) has the details.
+
+## How it fits together
 
 In grafting, the rootstock is the rooted plant that several varieties are grafted onto. Here the repository is the root, and each agent is a graft.
 
 ```
-                      ~/rootstock  (git, GitHub)
-              /            |             |             \
-        symlinks       symlinks       symlinks        plugin
-           |               |              |              |
-       ~/.claude    ~/.agents/skills   AGENTS.md      claude.ai account
-           |               |           GEMINI.md         |
-      Claude Code    Codex, Gemini   Codex, Gemini    web, phone, cloud
+                          ~/rootstock   (one git repository)
+                         /                                  \
+                 symlinks                                    git push
+                    |                                           |
+   ON YOUR COMPUTER                         WHERE YOUR DISK DOES NOT REACH
+   -------------------------------          ----------------------------------
+   Claude Code    ~/.claude                 claude.ai   web chat, desktop app,
+   Codex          ~/.agents/skills                      phone app, cloud sessions
+   Gemini CLI     ~/.agents/skills
+                                            pulled from GitHub by the vendor's
+   live the moment you save                 own plugin marketplace
 ```
 
-## Two goals
+One repository, two transports: links where there is a disk, the marketplace where there is none.
 
-1. **One source on your computer.** Claude Code, Codex and Gemini CLI read the same skills and the same instructions, with no copies to keep in step.
-2. **The same skills in your account, on every device.** The repository is also a plugin marketplace. You add it to your claude.ai account once, and from then on every `git push` updates the skills in the web chat, the desktop app, the phone app and cloud sessions. This is the part symlinks cannot do, and for most people it is the reason to set this up.
 
-The repository also carries the equivalent manifests for OpenAI and Google, so Codex and Gemini CLI can pull from the same GitHub repository. See [Marketplaces](#marketplaces-the-same-skills-beyond-your-computer).
+## What reaches where
 
-## The problem
+| Place | Claude | OpenAI | Google |
+|---|---|---|---|
+| Your computer | `link.sh` | `link.sh` | `link.sh` |
+| Another machine | clone and `link.sh` | marketplace | extension |
+| Web and phone chat | marketplace | not documented for personal plugins | no route |
 
-Each agent reads skills and instructions from its own folder, and a cloud account sees none of them. A skill you create in `~/.claude/skills/` does not exist for Codex, for Gemini CLI or on your phone. Copying files around works until the second edit, when the copies drift apart.
+One rule keeps this from turning into duplicates: **one route per place**. On a machine where you ran `link.sh`, the agents already read the repository through symlinks. Adding the same repository there as a plugin or an extension makes every skill appear twice. Use the marketplace route where the symlinks do not reach: your account, your phone, a server, a second machine you would rather not clone to.
 
-Rootstock keeps one copy. The agents on your computer read it through symlinks, so an edit is live the moment you save. The claude.ai account reads the same repository from GitHub as a plugin, so it updates when you push.
+### How sure we are
 
-## What each agent receives
+`scripts/init.sh` writes the manifest each vendor expects. Only one of the three routes has been used in practice.
+
+| Vendor | Manifest in the repository | What it reaches | State |
+|---|---|---|---|
+| Anthropic | `.claude-plugin/marketplace.json`, `.claude-plugin/plugin.json` | claude.ai chat on web, desktop and phone, and cloud sessions | In use |
+| OpenAI | `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json` | Codex CLI and the ChatGPT desktop app, on any machine | Written from the documentation, not confirmed in use |
+| Google | `gemini-extension.json` | Gemini CLI, on any machine | Written from the documentation, not confirmed in use |
+
+### What travels
 
 | Agent | Skills | Global instructions | Subagents |
 |---|---|---|---|
@@ -174,17 +211,9 @@ scripts/profile.sh
 
 Paste it in Settings, in the profile preferences. This is the one target with no sync, so repeat the command when the block changes. There is still only one text, stored in `AGENTS.md`.
 
-## Marketplaces: the same skills beyond your computer
+## Marketplace routes, vendor by vendor
 
-Symlinks only reach the machine they are on. The other half of rootstock is the marketplace route: the repository carries the manifest each vendor expects, so the vendor's own plugin system pulls your skills straight from GitHub. `scripts/init.sh` writes all of them.
-
-| Vendor | Manifest in the repository | What it reaches | State |
-|---|---|---|---|
-| Anthropic | `.claude-plugin/marketplace.json`, `.claude-plugin/plugin.json` | claude.ai chat on web, desktop and phone, and cloud sessions | In use |
-| OpenAI | `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json` | Codex CLI and the ChatGPT desktop app, on any machine | Written from the documentation, not confirmed in use |
-| Google | `gemini-extension.json` | Gemini CLI, on any machine | Written from the documentation, not confirmed in use |
-
-One rule keeps this from turning into duplicates: **one route per place**. On a machine where you ran `link.sh`, the agents already read the repository through symlinks. Adding the same repository there as a plugin or an extension makes every skill appear twice. Use the marketplace route where the symlinks do not reach: your account, your phone, a server, a second machine you would rather not clone to.
+The details behind the table above. Step 6 of the quick start already sets up the Claude route.
 
 ### Claude: the account sync
 
@@ -239,14 +268,6 @@ Unconfirmed points:
 
 For local development, `gemini extensions link <path>` does with one link what `link.sh` does item by item. Pick one of the two on a given machine.
 
-### What reaches where
-
-| Place | Claude | OpenAI | Google |
-|---|---|---|---|
-| Your computer | `link.sh` | `link.sh` | `link.sh` |
-| Another machine | clone and `link.sh` | marketplace | extension |
-| Web and phone chat | marketplace | not documented for personal plugins | no route |
-
 ## Day to day
 
 Every edit happens inside the repository, never in the agents' folders. Ask your agent to edit the file at the repository path: file-editing tools may not write through a symlink.
@@ -264,7 +285,7 @@ Every edit happens inside the repository, never in the agents' folders. Ask your
 
 Finish with a commit and a push. On the computer the change is live at once, because the symlink points to the file you just edited. In the account it arrives after the push. How long that takes is not documented; if a change does not show up, update the marketplace in Customize > Plugins.
 
-## Third-party skills
+## Third-party skills, with review
 
 A third-party skill is registered with its GitHub repository and the path of the folder inside it:
 
@@ -340,20 +361,7 @@ ls -l ~/.claude/CLAUDE.md ~/.codex/AGENTS.md ~/.gemini/GEMINI.md
 
 In each agent, open a new session and list the skills: `/skills` in Claude Code and Codex, `/skills list` in Gemini CLI. Each skill should appear once.
 
-## What this does not cover
-
-- Subagents are not portable. The agents in the repository serve Claude (and Gemini CLI through the extension route, as a preview feature); Codex uses its own `.toml` files.
-- Global instructions do not reach the claude.ai account. There you have the profile preferences and the plugin's skills.
-- Declaring the marketplace in a project's `.claude/settings.json` (`extraKnownMarketplaces`, `enabledPlugins`) has no effect in cloud sessions. Add it through claude.ai, as in step 6.
-- A skill that depends on a program installed on your computer, such as a CLI, loads in the account but cannot run in cloud sessions.
-- MCP servers do not travel with the plugin. To have them everywhere, add them as claude.ai connectors and remove the local copy.
-- Settings, hooks and permissions stay with each agent.
-
-## Status
-
-This setup is in use on macOS with Claude Code and the claude.ai marketplace, and the scripts are tested on macOS and Linux. The Codex and Gemini CLI manifests and paths follow each tool's documentation as of November 2026, and both tools have changed their skill folders more than once. If skills do not show up in one of them, check its current documentation before changing the scripts, and open an issue.
-
-## Troubleshooting
+## Field notes: what goes wrong
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -367,6 +375,19 @@ This setup is in use on macOS with Claude Code and the claude.ai marketplace, an
 | `link.sh` says `AGENTS.md` or `GEMINI.md` was kept | A real file already existed in that agent | Move its content into the repository's `AGENTS.md`, delete it, run again |
 | Private repository not accepted in step 6 | The GitHub App has no access to it | Grant access in the Claude GitHub App settings |
 | `git push` fails with `the remote end hung up unexpectedly` | Repository too large for the default buffer | `git config http.postBuffer 524288000` and retry |
+
+## What this does not cover
+
+- Subagents are not portable. The agents in the repository serve Claude (and Gemini CLI through the extension route, as a preview feature); Codex uses its own `.toml` files.
+- Global instructions do not reach the claude.ai account. There you have the profile preferences and the plugin's skills.
+- Declaring the marketplace in a project's `.claude/settings.json` (`extraKnownMarketplaces`, `enabledPlugins`) has no effect in cloud sessions. Add it through claude.ai, as in step 6.
+- A skill that depends on a program installed on your computer, such as a CLI, loads in the account but cannot run in cloud sessions.
+- MCP servers do not travel with the plugin. To have them everywhere, add them as claude.ai connectors and remove the local copy.
+- Settings, hooks and permissions stay with each agent.
+
+## Status
+
+This setup is in use on macOS with Claude Code and the claude.ai marketplace, and the scripts are tested on macOS and Linux. The Codex and Gemini CLI manifests and paths follow each tool's documentation as of November 2026, and both tools have changed their skill folders more than once. If skills do not show up in one of them, check its current documentation before changing the scripts, and open an issue.
 
 ## Layout
 
