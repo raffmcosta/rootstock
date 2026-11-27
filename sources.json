@@ -1,0 +1,8 @@
+{
+  "upstream": {},
+  "local": [
+    "rootstock"
+  ],
+  "claude_only": [],
+  "commits": {}
+}

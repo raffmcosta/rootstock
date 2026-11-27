@@ -1,0 +1,20 @@
+{
+  "name": "rootstock",
+  "interface": {
+    "displayName": "rootstock"
+  },
+  "plugins": [
+    {
+      "name": "rootstock",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

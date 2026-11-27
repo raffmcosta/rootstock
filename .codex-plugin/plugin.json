@@ -1,0 +1,6 @@
+{
+  "name": "rootstock",
+  "version": "1.0.0",
+  "description": "Personal skills and agents (single source: this repository).",
+  "skills": "./skills/"
+}

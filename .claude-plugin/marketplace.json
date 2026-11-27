@@ -1,0 +1,13 @@
+{
+  "name": "rootstock",
+  "owner": {
+    "name": "Raffael Costa"
+  },
+  "plugins": [
+    {
+      "name": "rootstock",
+      "source": "./",
+      "description": "Personal skills and agents (single source: this repository)."
+    }
+  ]
+}
